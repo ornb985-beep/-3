@@ -94,9 +94,14 @@
   "inferred_reason":{"text":"","inferred":true,"reasoning_chain":"","support_source_ids":[]},
   "outcome":null,
   "hindsight":null,
+  "latency_signal":{"class":"instant|hours|weeks|months|null","quote":"","source_id":""},
+  "consequence_chain":{"steps":["A导致B","B会让C"],"order":2},
+  "decisive_move":"single_disqualifier|accumulated_weight|analogy|null",
   "source_ids":[],"tier":"A","holdout":false
 }
 ```
+
+> ⭐ 末三字段为 v1.1 新增，是阶段 4 提取**推理算子**与**审议档案**的自变量。填充率 ≥60%。
 
 **`visible_cues` 是整个项目的自变量矩阵。** 每个事件 ≥4 条，且同一 domain 内必须复用统一的线索词汇表，否则阶段 4 无法横向比对。
 
@@ -127,6 +132,20 @@
 - `probe_log` 非空（写"未找到反例"也必须说明查了哪些事件）
 - `weight_cues` 中不得包含两组共有的高频线索（非判别性线索）
 - `threshold` 必须可判定
+
+## v1.1 新增四个制品
+
+以下四个 Schema 的完整定义与提取方法，见 **`08-认知层深化-从回归模型到过程模型.md`**：
+
+| 制品 | 构造 | 回答 |
+|---|---|---|
+| `02b2_conceptual_lexicon.json` | C1 概念词典 | 他用什么概念切分世界？ |
+| `04c_inference_operators.json` | C2 推理算子 | 他怎么推？ |
+| `04d_cognitive_recruitment.json` | C5 认知调用表 | 他用哪些认知去判？ |
+| `04e_deliberation_profile.json` | C4 审议档案 | 他想多深？ |
+
+**`02b_voice_spec.json` 在 v1.1 收窄为纯语体层（L2a）**：句长、标点、节奏、口头禅、正式度。
+概念相关内容全部移入 `02b2_conceptual_lexicon.json`，且归判断线而非渲染线。
 
 ## `04b_value_lattice.json`
 
@@ -289,3 +308,7 @@
 | **摆烂** | 动不动说"超出范围" | 弃权阀门没配强制外推 | 补协议 D 的外推段 |
 | **风格满分判断不及格** | 六维平均分好看 | 判断三维与风格三维被平均 | 分开报告，判断侧单独设门槛 |
 | **规则通货膨胀** | DPL 几百条，命中率反降 | 把每个事件都写成一条规则 | 合并同类；规则数 ≈ 事件数 ÷ 4 为宜 |
+| **概念被当成风格剥离** ⭐ | 分身裁决对但"不是这么想问题的" | 把 L2b 概念层误归入 voice_spec，渲染时换成了通用说法 | 建 `02b2_conceptual_lexicon.json`，归判断线；保真闸加"概念词保留"检查 |
+| **全域同一密度** ⭐ | 每个问题都是五点分析 | 审议档案缺失或没接进运行期 | 建 `04e_deliberation_profile.json` + 运行期协议 I |
+| **算子错配** ⭐ | 旧样本命中率高、新情境结论反了 | 只有回归模型没有推理算子（排除法被当成累加权衡） | 建 `04c_inference_operators.json`，按 `decisive_move` 分布定主算子 |
+| **调用错装备** ⭐ | 线索看对了、结论歪了 | 缺 `cognitive_recruitment`，用了他在这类问题上不会用的模型 | 建 `04d`，重点补 `does_not_load` |
